@@ -12,6 +12,6 @@ llm = HuggingFaceEndpoint(
 
 model = ChatHuggingFace( llm=llm)
 
-result = model.invoke("tell me about me")
+result = model.invoke("tell me about elliot page")
 
 print(result.content)

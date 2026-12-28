@@ -1,0 +1,132 @@
+# Artificial Intelligence and RAG Fundamentals
+
+## 1. What is Artificial Intelligence?
+
+Artificial Intelligence (AI) is a field of computer science focused on building systems that can perform tasks typically requiring human intelligence. These tasks include reasoning, learning, problem-solving, understanding language, and recognizing images.
+
+Machine Learning (ML) is a subset of AI that enables systems to learn patterns from data rather than relying entirely on explicitly programmed rules. Deep Learning is a subset of machine learning that uses neural networks with multiple layers to learn complex patterns.
+
+For example, an email spam filter can use machine learning to classify messages as spam or legitimate email. A deep learning model can learn complex language patterns to improve classification accuracy.
+
+## 2. What is Retrieval-Augmented Generation?
+
+Retrieval-Augmented Generation, commonly called RAG, is an approach that combines information retrieval with large language model generation. Instead of relying only on knowledge learned during training, a RAG system retrieves relevant information from an external knowledge source and provides it to a language model as context.
+
+A typical RAG pipeline contains five major stages: document loading, text splitting, embedding generation, retrieval, and answer generation.
+
+During document loading, the system reads information from sources such as text files, PDFs, or web pages. The text splitter divides long documents into smaller chunks. An embedding model converts each chunk into a numerical vector. A retriever searches for chunks relevant to the user's question. Finally, a language model generates an answer using the retrieved context.
+
+RAG is useful for question-answering systems, internal company knowledge assistants, documentation search, and applications that need answers grounded in specific documents.
+
+## 3. What Are Embeddings?
+
+Embeddings are numerical representations of data, such as text, images, or audio. Text embedding models convert sentences or passages into vectors containing floating-point numbers.
+
+The purpose of text embeddings is to represent semantic characteristics in a mathematical space. Texts with similar meanings may have vectors that are close to each other, even when they use different words.
+
+For example, the sentences "How can I reset my password?" and "Steps to recover a forgotten password" express similar meanings. A suitable embedding model may represent them with similar vectors.
+
+Embeddings do not directly store a readable explanation of a sentence. Instead, they encode patterns learned by the embedding model. Their quality depends on the model, the language, the domain, and the input text.
+
+## 4. What Is a Vector Database?
+
+A vector database stores and searches numerical vectors associated with data. It allows applications to retrieve items whose vectors are similar to a query vector.
+
+FAISS, which stands for Facebook AI Similarity Search, is a library for efficient similarity search and clustering of dense vectors. It can be used to index document embeddings and retrieve nearby vectors.
+
+A common workflow is to generate embeddings for document chunks, store those embeddings in a FAISS index, embed a user query, and search for the nearest document vectors.
+
+FAISS is a vector search library rather than a full database service. A LangChain FAISS vector store can also associate the indexed vectors with the original document text and metadata.
+
+## 5. Similarity Search and Cosine Similarity
+
+Similarity search attempts to find items that are relevant to a query. In dense retrieval, a query and document are represented as vectors, and a similarity or distance measure is used to compare them.
+
+Cosine similarity measures the cosine of the angle between two nonzero vectors. Its value ranges from -1 to 1. A value closer to 1 indicates that the vectors point in similar directions.
+
+The cosine similarity formula is:
+
+cosine_similarity(A, B) = (A · B) / (||A|| × ||B||)
+
+Here, A and B are vectors, A · B is their dot product, and ||A|| and ||B|| are their magnitudes.
+
+Cosine similarity is one common method for comparing text embeddings. However, a high similarity score does not guarantee that a document contains the correct answer. A passage may discuss the same topic without answering the specific question.
+
+## 6. Text Chunking
+
+Chunking is the process of dividing a large document into smaller pieces before embedding and retrieval. Embedding an entire long document as one vector may make it difficult to retrieve a specific fact accurately.
+
+Chunk size determines the approximate amount of text in each chunk. Chunk overlap controls how much text adjacent chunks share.
+
+For example, a chunk size of 500 characters and an overlap of 100 characters means that consecutive chunks share approximately 100 characters when the splitter can create chunks of those sizes.
+
+Small chunks can improve the precision of retrieved information but may lose useful context. Large chunks preserve more context but can introduce irrelevant information into the language model's prompt.
+
+The ideal chunk size depends on document structure, the embedding model, the retrieval strategy, and the kinds of questions users ask.
+
+## 7. What Is a Retriever?
+
+A retriever is a component that accepts a query and returns documents relevant to that query. In a basic dense retrieval system, the query is embedded and compared with stored document embeddings.
+
+The parameter k specifies how many results should be returned by a top-k retriever. For example, if k equals 3, the retriever returns the three highest-ranked results according to its configured search method.
+
+Increasing k can improve recall by returning more potentially relevant information. However, it can also introduce irrelevant passages, consume more context-window space, and distract the language model.
+
+Retrieval quality is commonly evaluated separately from answer generation. A system may produce an incorrect answer because the retriever failed to find the necessary evidence, even if the language model followed its instructions correctly.
+
+## 8. What Is a Large Language Model?
+
+A Large Language Model (LLM) is a neural network trained on large amounts of text to model language patterns and generate text. Many modern LLMs use the Transformer architecture.
+
+LLMs can perform tasks such as summarization, question answering, text generation, translation, and code assistance.
+
+An LLM's pretrained knowledge is not the same as access to a live database. Unless connected to an external information source or tool, the model cannot automatically know the latest changes in a private document repository.
+
+In a RAG application, the LLM receives a prompt containing the user's question and retrieved passages. It then generates a response based on that input and its learned language patterns.
+
+## 9. What Is TinyLlama?
+
+TinyLlama is a compact language model based on the Llama architecture. Its approximately 1.1 billion parameters make it smaller than many modern general-purpose language models.
+
+A smaller model can be useful for experimentation on computers with limited resources. It is often faster and less demanding to run than much larger models, depending on hardware and configuration.
+
+However, smaller language models may struggle with complex reasoning, long contexts, strict instruction following, and accurate synthesis of multiple passages.
+
+When using TinyLlama for RAG, the retrieved context should be concise and relevant. Its answers should be checked against the source documents rather than assumed to be correct.
+
+Ollama is a tool that makes it convenient to download and run supported language models locally. A LangChain ChatOllama integration allows a Python application to send prompts to a model running through Ollama.
+
+## 10. Common RAG Failure Modes
+
+A RAG system can fail at several stages.
+
+Retrieval failure occurs when the system returns irrelevant passages or fails to retrieve the passage containing the answer.
+
+Chunking failure occurs when an important fact is separated from the context needed to understand it.
+
+Embedding failure occurs when the embedding model does not represent the relationship between the query and the relevant document effectively.
+
+Generation failure occurs when the language model misinterprets the retrieved context, invents details, or ignores relevant evidence.
+
+Context overload occurs when too many or overly long passages are included in the prompt, making it harder for the model to focus on the relevant facts.
+
+A useful debugging strategy is to inspect retrieved chunks before evaluating the final answer. This helps distinguish retrieval problems from generation problems.
+
+## 11. Example Knowledge Base Facts
+
+The following facts can be used for simple question-answering tests.
+
+- RAG combines information retrieval with language model generation.
+- FAISS is a library for similarity search over dense vectors.
+- Embeddings represent text as numerical vectors.
+- Cosine similarity compares the directions of two nonzero vectors.
+- Chunk overlap preserves some shared text between adjacent chunks.
+- A retriever returns documents relevant to a query.
+- The top-k parameter controls the number of retrieved results in a top-k search.
+- TinyLlama is a compact language model with approximately 1.1 billion parameters.
+- Ollama can run supported language models locally.
+- A RAG system can generate an incorrect answer even when its retrieval stage returns useful passages.
+- Retrieval quality and generation quality should be evaluated separately.
+- A high similarity score does not necessarily mean that a document answers the user's question.
+
+These facts describe general RAG concepts. They are not intended to represent a complete production architecture or a benchmark of retrieval performance.
